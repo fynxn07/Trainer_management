@@ -193,6 +193,34 @@ function RemarksPreview({ report, onView }) {
 export default function ReportsTable({ rows, onEdit, onDelete }) {
   const [selectedReport, setSelectedReport] = useState(null);
 
+  // Show Amount column only when Freelancer reports exist
+  const showAmount = rows.some(
+    (report) => trainerType(report) === 'Freelancer'
+  );
+
+  const headings = [
+    'Month',
+    'Trainer',
+    'Trainer Type',
+    'Batch Name',
+    'Coordinator',
+    'Student Count',
+    'Total Hours',
+    ...(showAmount ? ['Amount'] : []),
+    'Fee Completed',
+    'Fee Pending',
+    'Fee Status',
+    'Fee Pending Students',
+    'Task Status',
+    'Module Status',
+    'Dropout Count',
+    'Dropout Students',
+    'Expected Closure',
+    'Placement Count',
+    'Sheet Link',
+    'Remarks',
+  ];
+
   return (
     <>
       <div className="overflow-x-auto rounded-b-xl border border-slate-200 bg-white shadow-card">
@@ -200,28 +228,7 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
 
           <thead className="bg-slate-50">
             <tr>
-              {[
-                'Month',
-                'Trainer',
-                'Trainer Type',
-                'Batch Name',
-                'Coordinator',
-                'Student Count',
-                'Total Hours',
-                'Amount',
-                'Fee Completed',
-                'Fee Pending',
-                'Fee Status',
-                'Fee Pending Students',
-                'Task Status',
-                'Module Status',
-                'Dropout Count',
-                'Dropout Students',
-                'Expected Closure',
-                'Placement Count',
-                'Sheet Link',
-                'Remarks',
-              ].map((heading) => (
+              {headings.map((heading) => (
                 <th key={heading} className={th}>
                   {heading}
                 </th>
@@ -270,11 +277,15 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
                     {report.total_hours ?? 0}
                   </td>
 
-                  <td className={`${td} whitespace-nowrap font-medium`}>
-                    {type === 'Freelancer'
-                      ? formatAmount(report.amount)
-                      : '-'}
-                  </td>
+                  {showAmount && type === 'Freelancer' && (
+                    <td className={`${td} whitespace-nowrap font-medium`}>
+                      {formatAmount(report.amount)}
+                    </td>
+                  )}
+
+                  {showAmount && type !== 'Freelancer' && (
+                    <td className={td}></td>
+                  )}
 
                   <td className={td}>
                     {report.completed_student_count ?? 0}
