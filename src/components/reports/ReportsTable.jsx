@@ -1,15 +1,116 @@
-import { ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  ExternalLink,
+  Pencil,
+  Trash2,
+  Eye,
+  X,
+  MessageSquareText,
+} from 'lucide-react';
 
 import Badge from '@/components/ui/Badge';
 import { formatDate } from '@/utils/format';
 
-const th = 'whitespace-nowrap px-3 py-3 text-left text-xs font-semibold text-slate-700';
+const th =
+  'whitespace-nowrap px-3 py-3 text-left text-xs font-semibold text-slate-700';
 
-const td = 'px-3 py-3 text-sm text-slate-700 align-top';
+const td = 'px-3 py-3 text-sm text-slate-700 align-middle';
 
 export const trainerName = (report) =>
   report.trainer_name ?? report.trainer?.name ?? '-';
 
+// Remarks Modal
+function RemarksModal({ report, onClose }) {
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+
+    window.addEventListener('keydown', handleEscape);
+
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <MessageSquareText className="h-5 w-5" />
+            </div>
+
+            <div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Report Remarks
+              </h2>
+              <p className="text-xs text-slate-500">
+                Complete report information
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            aria-label="Close remarks"
+            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Report Information */}
+        <div className="grid grid-cols-2 gap-4 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
+          <div>
+            <p className="text-xs font-medium text-slate-400">Trainer</p>
+            <p className="mt-1 text-sm font-semibold text-slate-800">
+              {trainerName(report)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium text-slate-400">Batch</p>
+            <p className="mt-1 text-sm font-semibold text-slate-800">
+              {report.batch_name || '-'}
+            </p>
+          </div>
+        </div>
+
+        {/* Full Remarks */}
+        <div className="px-6 py-6">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Remarks
+          </p>
+
+          <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
+              {report.remarks}
+            </p>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end border-t border-slate-100 px-6 py-4">
+          <button
+            onClick={onClose}
+            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Student Names
 function StudentNames({ names }) {
   if (!names || names.length === 0) {
     return <span className="text-slate-400">None</span>;
@@ -29,143 +130,186 @@ function StudentNames({ names }) {
   );
 }
 
-export default function ReportsTable({ rows, onEdit, onDelete }) {
+// Remarks Preview
+function RemarksPreview({ report, onView }) {
+  if (!report.remarks?.trim()) {
+    return <span className="text-slate-400">-</span>;
+  }
+
   return (
-    <div className="overflow-x-auto rounded-b-xl border border-slate-200 bg-white shadow-card">
-      <table className="min-w-full divide-y divide-slate-200">
+    <div className="flex min-w-48 max-w-64 flex-col items-start gap-2">
+      <p
+        title={report.remarks}
+        className="line-clamp-2 w-full break-words text-sm leading-5 text-slate-600"
+      >
+        {report.remarks}
+      </p>
 
-        <thead className="bg-slate-50">
-          <tr>
-            {[
-              'Month',
-              'Trainer',
-              'Batch Name',
-              'Coordinator',
-              'Student Count',
-              'Fee Completed',
-              'Fee Pending',
-              'Fee Status',
-              'Fee Pending Students',
-              'Task Status',
-              'Module Status',
-              'Dropout Count',
-              'Dropout Students',
-              'Expected Closure',
-              'Placement Count',
-              'Sheet Link',
-              'Remarks',
-            ].map((heading) => (
-              <th key={heading} className={th}>
-                {heading}
-              </th>
-            ))}
+      <button
+        onClick={() => onView(report)}
+        className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-brand-600 transition hover:bg-brand-50"
+      >
+        <Eye className="h-3.5 w-3.5" />
+        View details
+      </button>
+    </div>
+  );
+}
 
-            {(onEdit || onDelete) && (
-              <th className={th}>Actions</th>
-            )}
-          </tr>
-        </thead>
+export default function ReportsTable({ rows, onEdit, onDelete }) {
+  const [selectedReport, setSelectedReport] = useState(null);
 
-        <tbody className="divide-y divide-slate-100">
+  return (
+    <>
+      <div className="overflow-x-auto rounded-b-xl border border-slate-200 bg-white shadow-card">
+        <table className="min-w-full divide-y divide-slate-200">
 
-          {rows.map((report) => (
-            <tr key={report.id} className="hover:bg-slate-50">
-
-              <td className={td}>{report.month}</td>
-
-              <td className={`${td} font-medium text-slate-900`}>
-                {trainerName(report)}
-              </td>
-
-              <td className={td}>{report.batch_name}</td>
-
-              <td className={td}>{report.coordinator || '-'}</td>
-
-              <td className={td}>{report.student_count}</td>
-
-              <td className={td}>
-                {report.completed_student_count ?? 0}
-              </td>
-
-              <td className={td}>
-                {report.pending_student_count ?? 0}
-              </td>
-
-              <td className={td}>
-                <Badge>{report.fee_status}</Badge>
-              </td>
-
-              <td className={td}>
-                <StudentNames names={report.fee_pending_students} />
-              </td>
-
-              <td className={td}>
-                <Badge>{report.task_status}</Badge>
-              </td>
-
-              <td className={td}>
-                <Badge>{report.module_status}</Badge>
-              </td>
-
-              <td className={td}>{report.drop_out_count}</td>
-
-              <td className={td}>
-                <StudentNames names={report.dropout_students} />
-              </td>
-
-              <td className={`${td} whitespace-nowrap`}>
-                {formatDate(report.expected_closure_date)}
-              </td>
-
-              <td className={td}>{report.placement_count}</td>
-
-              <td className={td}>
-                {report.sheet_link ? (
-                  <a
-                    href={report.sheet_link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-brand-600 hover:underline"
-                  >
-                    View
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                ) : '-'}
-              </td>
-
-              <td className={td}>{report.remarks || '-'}</td>
+          <thead className="bg-slate-50">
+            <tr>
+              {[
+                'Month',
+                'Trainer',
+                'Batch Name',
+                'Coordinator',
+                'Student Count',
+                'Fee Completed',
+                'Fee Pending',
+                'Fee Status',
+                'Fee Pending Students',
+                'Task Status',
+                'Module Status',
+                'Dropout Count',
+                'Dropout Students',
+                'Expected Closure',
+                'Placement Count',
+                'Sheet Link',
+                'Remarks',
+              ].map((heading) => (
+                <th key={heading} className={th}>
+                  {heading}
+                </th>
+              ))}
 
               {(onEdit || onDelete) && (
-                <td className={`${td} whitespace-nowrap`}>
-
-                  {onEdit && (
-                    <button
-                      onClick={() => onEdit(report)}
-                      aria-label="Edit report"
-                      className="rounded p-1.5 text-slate-500 hover:bg-slate-100"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                  )}
-
-                  {onDelete && (
-                    <button
-                      onClick={() => onDelete(report)}
-                      aria-label="Delete report"
-                      className="rounded p-1.5 text-red-500 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
-
-                </td>
+                <th className={th}>Actions</th>
               )}
-
             </tr>
-          ))}
+          </thead>
 
-        </tbody>
-      </table>
-    </div>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((report) => (
+              <tr
+                key={report.id}
+                className="transition-colors hover:bg-slate-50"
+              >
+                <td className={`${td} whitespace-nowrap`}>
+                  {report.month}
+                </td>
+
+                <td className={`${td} whitespace-nowrap font-medium text-slate-900`}>
+                  {trainerName(report)}
+                </td>
+
+                <td className={`${td} whitespace-nowrap`}>
+                  {report.batch_name}
+                </td>
+
+                <td className={td}>{report.coordinator || '-'}</td>
+
+                <td className={td}>{report.student_count}</td>
+
+                <td className={td}>
+                  {report.completed_student_count ?? 0}
+                </td>
+
+                <td className={td}>
+                  {report.pending_student_count ?? 0}
+                </td>
+
+                <td className={td}>
+                  <Badge>{report.fee_status}</Badge>
+                </td>
+
+                <td className={td}>
+                  <StudentNames names={report.fee_pending_students} />
+                </td>
+
+                <td className={td}>
+                  <Badge>{report.task_status}</Badge>
+                </td>
+
+                <td className={td}>
+                  <Badge>{report.module_status}</Badge>
+                </td>
+
+                <td className={td}>{report.drop_out_count}</td>
+
+                <td className={td}>
+                  <StudentNames names={report.dropout_students} />
+                </td>
+
+                <td className={`${td} whitespace-nowrap`}>
+                  {formatDate(report.expected_closure_date)}
+                </td>
+
+                <td className={td}>{report.placement_count}</td>
+
+                <td className={td}>
+                  {report.sheet_link ? (
+                    <a
+                      href={report.sheet_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-brand-600 hover:underline"
+                    >
+                      View
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  ) : '-'}
+                </td>
+
+                <td className={td}>
+                  <RemarksPreview
+                    report={report}
+                    onView={setSelectedReport}
+                  />
+                </td>
+
+                {(onEdit || onDelete) && (
+                  <td className={`${td} whitespace-nowrap`}>
+                    {onEdit && (
+                      <button
+                        onClick={() => onEdit(report)}
+                        aria-label="Edit report"
+                        className="rounded p-1.5 text-slate-500 hover:bg-slate-100"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                    )}
+
+                    {onDelete && (
+                      <button
+                        onClick={() => onDelete(report)}
+                        aria-label="Delete report"
+                        className="rounded p-1.5 text-red-500 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selectedReport && (
+        <RemarksModal
+          report={selectedReport}
+          onClose={() => setSelectedReport(null)}
+        />
+      )}
+    </>
   );
 }
