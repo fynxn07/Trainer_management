@@ -3,17 +3,29 @@ const REFRESH = 'tms_refresh';
 const USER = 'tms_user';
 
 export const tokenStore = {
-  getAccess: () => localStorage.getItem(ACCESS),
-  getRefresh: () => localStorage.getItem(REFRESH),
+  getAccess: () => sessionStorage.getItem(ACCESS),
+
+  getRefresh: () => sessionStorage.getItem(REFRESH),
+
   setTokens({ access, refresh }) {
-    if (access) localStorage.setItem(ACCESS, access);
-    if (refresh) localStorage.setItem(REFRESH, refresh);
+    if (access) sessionStorage.setItem(ACCESS, access);
+    if (refresh) sessionStorage.setItem(REFRESH, refresh);
   },
+
   getUser() {
-    try { return JSON.parse(localStorage.getItem(USER)); } catch { return null; }
+    try {
+      return JSON.parse(sessionStorage.getItem(USER));
+    } catch {
+      return null;
+    }
   },
-  setUser: (u) => localStorage.setItem(USER, JSON.stringify(u)),
+
+  setUser: (user) =>
+    sessionStorage.setItem(USER, JSON.stringify(user)),
+
   clear() {
-    [ACCESS, REFRESH, USER].forEach((k) => localStorage.removeItem(k));
+    [ACCESS, REFRESH, USER].forEach((key) =>
+      sessionStorage.removeItem(key)
+    );
   },
 };
