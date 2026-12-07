@@ -14,7 +14,6 @@ import { useReport, useReportMutations } from '@/hooks/useReports';
 import { useTrainers } from '@/hooks/useTrainers';
 import { currentMonth, getErrorMessage } from '@/utils/format';
 
-
 const NUMBERS = [
   'student_count',
   'total_hours',
@@ -28,6 +27,7 @@ const emptyForm = (month) => ({
   coordinator: '',
   student_count: 0,
   total_hours: 0,
+  amount: '',
   fee_remarks: '',
   fee_pending_students: [],
   task_status: 'Pending',
@@ -39,9 +39,7 @@ const emptyForm = (month) => ({
   remarks: '',
 });
 
-
 export default function ReportForm() {
-
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -58,49 +56,42 @@ export default function ReportForm() {
     () => emptyForm(location.state?.month ?? currentMonth())
   );
 
+  const selectedTrainer = trainers.find(
+    (trainer) => String(trainer.id) === String(form.trainer)
+  );
+
+  const isFreelancer =
+    selectedTrainer?.trainer_type === 'Freelancer';
 
   useEffect(() => {
-
     if (existing.data) {
-
       const data = existing.data;
 
       setForm({
         ...emptyForm(data.month),
         ...data,
-
         trainer: data.trainer?.id ?? data.trainer,
-
+        amount: data.amount ?? '',
         expected_closure_date:
           data.expected_closure_date ?? '',
-
         fee_pending_students:
           data.fee_pending_students ?? [],
-
         dropout_students:
           data.dropout_students ?? [],
       });
-
     }
-
   }, [existing.data]);
 
-
   const set = (key) => (e) => {
-
     setForm((previous) => ({
       ...previous,
-
       [key]: NUMBERS.includes(key)
         ? Math.max(0, Number(e.target.value))
         : e.target.value,
     }));
-
   };
 
-
   const onSubmit = (e) => {
-
     e.preventDefault();
 
     if (!form.trainer) {
@@ -117,40 +108,33 @@ export default function ReportForm() {
       return;
     }
 
+    if (
+      isFreelancer &&
+      (form.amount === '' || Number(form.amount) < 0)
+    ) {
+      toast.error('Please enter a valid freelancer amount.');
+      return;
+    }
+
     const payload = {
-
       month: form.month,
-
       trainer: Number(form.trainer),
-
       batch_name: form.batch_name,
-
       coordinator: form.coordinator,
-
       student_count: form.student_count,
-
       total_hours: form.total_hours,
-
+      amount: isFreelancer ? Number(form.amount) : null,
       fee_remarks: form.fee_remarks,
-
       fee_pending_students: form.fee_pending_students,
-
       task_status: form.task_status,
-
       module_status: form.module_status,
-
       dropout_students: form.dropout_students,
-
       expected_closure_date:
         form.expected_closure_date || null,
-
       placement_count: form.placement_count,
-
       sheet_link: form.sheet_link,
-
       remarks: form.remarks,
     };
-
 
     save.mutate(
       {
@@ -159,15 +143,11 @@ export default function ReportForm() {
       },
       {
         onSuccess: () => {
-
           toast.success(
-            editing
-              ? 'Report updated'
-              : 'Report added'
+            editing ? 'Report updated' : 'Report added'
           );
 
           navigate('/reports');
-
         },
 
         onError: (err) => {
@@ -175,26 +155,20 @@ export default function ReportForm() {
         },
       }
     );
-
   };
-
 
   if (editing && existing.isLoading) {
     return <Spinner />;
   }
 
-
   return (
-
     <>
-
       <PageHeader
         title={
           editing
             ? 'Edit monthly report'
             : 'Add monthly report'
         }
-
         actions={
           <Button
             variant="outline"
@@ -206,14 +180,11 @@ export default function ReportForm() {
         }
       />
 
-
       <form
         onSubmit={onSubmit}
         className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-card"
       >
-
         <Section title="Report details">
-
           <Field label="Month" required>
             <input
               type="month"
@@ -224,33 +195,25 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <Field label="Trainer" required>
-
             <select
               required
               className={inputClass}
               value={form.trainer}
               onChange={set('trainer')}
             >
-
               <option value="">Select trainer</option>
 
               {trainers.map((trainer) => (
-
                 <option
                   key={trainer.id}
                   value={trainer.id}
                 >
-                  {trainer.name}
+                  {trainer.name} ({trainer.trainer_type || 'Regular'})
                 </option>
-
               ))}
-
             </select>
-
           </Field>
-
 
           <Field label="Batch name" required>
             <input
@@ -262,7 +225,6 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <Field label="Coordinator">
             <input
               maxLength={120}
@@ -271,7 +233,6 @@ export default function ReportForm() {
               onChange={set('coordinator')}
             />
           </Field>
-
 
           <Field label="Student count" required>
             <input
@@ -284,7 +245,6 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <Field label="Total hours">
             <input
               type="number"
@@ -295,6 +255,24 @@ export default function ReportForm() {
             />
           </Field>
 
+          {isFreelancer && (
+            <Field label="Amount" required>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                className={inputClass}
+                value={form.amount}
+                onChange={(e) =>
+                  setForm((previous) => ({
+                    ...previous,
+                    amount: e.target.value,
+                  }))
+                }
+              />
+            </Field>
+          )}
 
           <Field label="Placement count">
             <input
@@ -306,7 +284,6 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <Field label="Expected closure date">
             <input
               type="date"
@@ -315,13 +292,9 @@ export default function ReportForm() {
               onChange={set('expected_closure_date')}
             />
           </Field>
-
         </Section>
 
-
-
         <Section title="Fees">
-
           <Field
             label="Fee remarks"
             className="sm:col-span-2"
@@ -334,7 +307,6 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <PendingNames
             label="Fee pending students"
             names={form.fee_pending_students}
@@ -346,9 +318,7 @@ export default function ReportForm() {
             }
           />
 
-
           <div className="sm:col-span-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-
             Fee status is calculated automatically.
 
             <p className="mt-1 font-medium text-slate-800">
@@ -356,15 +326,10 @@ export default function ReportForm() {
                 ? 'Pending'
                 : 'Completed'}
             </p>
-
           </div>
-
         </Section>
 
-
-
         <Section title="Progress and drop out">
-
           <Field label="Task status">
             <select
               className={inputClass}
@@ -378,7 +343,6 @@ export default function ReportForm() {
               ))}
             </select>
           </Field>
-
 
           <Field label="Module status">
             <select
@@ -394,7 +358,6 @@ export default function ReportForm() {
             </select>
           </Field>
 
-
           <PendingNames
             label="Dropout students"
             names={form.dropout_students}
@@ -407,21 +370,15 @@ export default function ReportForm() {
           />
 
           <div className="sm:col-span-2 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
-
             Total dropout students:
 
             <span className="ml-2 font-semibold text-slate-900">
               {form.dropout_students.length}
             </span>
-
           </div>
-
         </Section>
 
-
-
         <Section title="Other">
-
           <Field
             label="Sheet link"
             className="sm:col-span-2"
@@ -435,7 +392,6 @@ export default function ReportForm() {
             />
           </Field>
 
-
           <Field
             label="Remarks"
             className="sm:col-span-2"
@@ -447,13 +403,9 @@ export default function ReportForm() {
               onChange={set('remarks')}
             />
           </Field>
-
         </Section>
 
-
-
         <div className="flex gap-3">
-
           <Button
             type="submit"
             variant="brand"
@@ -462,7 +414,6 @@ export default function ReportForm() {
             {editing ? 'Save changes' : 'Add report'}
           </Button>
 
-
           <Button
             type="button"
             variant="outline"
@@ -470,24 +421,15 @@ export default function ReportForm() {
           >
             Cancel
           </Button>
-
         </div>
-
       </form>
-
     </>
-
   );
-
 }
 
-
 function Section({ title, children }) {
-
   return (
-
     <fieldset>
-
       <legend className="mb-3 text-base font-semibold text-slate-900">
         {title}
       </legend>
@@ -495,9 +437,6 @@ function Section({ title, children }) {
       <div className="grid gap-4 sm:grid-cols-2">
         {children}
       </div>
-
     </fieldset>
-
   );
-
 }

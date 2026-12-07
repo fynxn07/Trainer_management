@@ -14,6 +14,7 @@ import SessionGrid from '../components/trainers/SessionGrid';
 
 import { exportsApi } from '../api/exports';
 import { useExport } from '../hooks/useExport';
+
 import {
   useSessions,
   useTrainerMutations,
@@ -23,11 +24,13 @@ import {
 import { getErrorMessage } from '../utils/format';
 
 export default function Trainers() {
+  const [activeType, setActiveType] = useState('Regular');
+
   const {
     data: trainers = [],
     isLoading,
     isError,
-  } = useTrainers();
+  } = useTrainers(activeType);
 
   const [selectedId, setSelectedId] = useState(null);
 
@@ -82,7 +85,7 @@ export default function Trainers() {
     <>
       <PageHeader
         title="Trainers"
-        subtitle="Trainer details and availability"
+        subtitle="Manage regular and freelancer trainers"
         actions={
           <>
             <Button
@@ -104,11 +107,33 @@ export default function Trainers() {
               }
             >
               <Plus className="h-4 w-4" />
-              Add trainer
+              Add {activeType} trainer
             </Button>
           </>
         }
       />
+
+      {/* Trainer Type Tabs */}
+      <div className="mb-6 flex gap-3 border-b border-slate-200">
+        {['Regular', 'Freelancer'].map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => {
+              setActiveType(type);
+              setSelectedId(null);
+            }}
+            className={clsx(
+              'border-b-2 px-4 py-3 text-sm font-semibold transition-colors',
+              activeType === type
+                ? 'border-brand-600 text-brand-700'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            )}
+          >
+            {type} Trainers
+          </button>
+        ))}
+      </div>
 
       {isLoading ? (
         <Spinner />
@@ -116,8 +141,8 @@ export default function Trainers() {
         <ErrorState />
       ) : !trainers.length ? (
         <EmptyState
-          title="No trainers yet"
-          hint="Add your first trainer to start scheduling sessions."
+          title={`No ${activeType.toLowerCase()} trainers yet`}
+          hint={`Add your first ${activeType.toLowerCase()} trainer to get started.`}
         />
       ) : (
         <>
@@ -154,12 +179,10 @@ export default function Trainers() {
 
           {/* Selected Trainer Details */}
           <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            {/* Header */}
             <div className="bg-navy-900 px-4 py-3 font-semibold text-white sm:px-5">
-              Trainer Details – {selected.name}
+              {activeType} Trainer Details – {selected.name}
             </div>
 
-            {/* Main Content */}
             <div className="grid min-w-0 gap-6 p-4 sm:p-5 lg:grid-cols-[260px_minmax(0,1fr)]">
 
               {/* Trainer Information */}
@@ -272,6 +295,7 @@ export default function Trainers() {
       <TrainerFormModal
         open={trainerModal.open}
         trainer={trainerModal.trainer}
+        trainerType={activeType}
         onClose={() =>
           setTrainerModal({
             open: false,
