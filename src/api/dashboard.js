@@ -11,7 +11,7 @@ function normalize(d) {
       trainers: pick('total_trainers', 'trainers'),
       batches: pick('ongoing_batches', 'total_batches', 'batches'),
       students: pick('total_students', 'students'),
-      feePending: pick('fee_pending', 'total_fee_pending', 'fee_pending'),
+      feePending: pick('fee_pending', 'total_fee_pending',),
     },
     rows: (
       Array.isArray(d)

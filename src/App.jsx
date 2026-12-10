@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+
 import ProtectedRoute from '@/routes/ProtectedRoute';
 import AppLayout from '@/components/layout/AppLayout';
+
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Trainers from '@/pages/Trainers';
@@ -12,16 +14,23 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/trainers" element={<Trainers />} />
           <Route path="/reports" element={<Reports />} />
-          <Route path="/reports/new" element={<ReportForm />} />
-          <Route path="/reports/:id/edit" element={<ReportForm />} />
+
+          {/* Admin only */}
+          <Route element={<ProtectedRoute adminOnly />}>
+            <Route path="/reports/new" element={<ReportForm />} />
+            <Route path="/reports/:id/edit" element={<ReportForm />} />
+          </Route>
         </Route>
       </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

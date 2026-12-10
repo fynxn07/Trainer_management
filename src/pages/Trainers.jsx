@@ -22,8 +22,11 @@ import {
 } from '../hooks/useTrainers';
 
 import { getErrorMessage } from '../utils/format';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Trainers() {
+  const { isAdmin } = useAuth();
+
   const [activeType, setActiveType] = useState('Regular');
 
   const {
@@ -55,7 +58,7 @@ export default function Trainers() {
   const sessions = useSessions(selected?.id);
 
   const onDelete = () => {
-    if (!selected) return;
+    if (!selected || !isAdmin) return;
 
     if (
       !window.confirm(
@@ -97,18 +100,20 @@ export default function Trainers() {
               Export
             </Button>
 
-            <Button
-              variant="brand"
-              onClick={() =>
-                setTrainerModal({
-                  open: true,
-                  trainer: null,
-                })
-              }
-            >
-              <Plus className="h-4 w-4" />
-              Add {activeType} trainer
-            </Button>
+            {isAdmin && (
+              <Button
+                variant="brand"
+                onClick={() =>
+                  setTrainerModal({
+                    open: true,
+                    trainer: null,
+                  })
+                }
+              >
+                <Plus className="h-4 w-4" />
+                Add {activeType} trainer
+              </Button>
+            )}
           </>
         }
       />
@@ -142,7 +147,11 @@ export default function Trainers() {
       ) : !trainers.length ? (
         <EmptyState
           title={`No ${activeType.toLowerCase()} trainers yet`}
-          hint={`Add your first ${activeType.toLowerCase()} trainer to get started.`}
+          hint={
+            isAdmin
+              ? `Add your first ${activeType.toLowerCase()} trainer to get started.`
+              : `No ${activeType.toLowerCase()} trainers available.`
+          }
         />
       ) : (
         <>
@@ -184,7 +193,6 @@ export default function Trainers() {
             </div>
 
             <div className="grid min-w-0 gap-6 p-4 sm:p-5 lg:grid-cols-[260px_minmax(0,1fr)]">
-
               {/* Trainer Information */}
               <div className="min-w-0 space-y-3">
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-2xl font-semibold text-brand-700">
@@ -217,27 +225,30 @@ export default function Trainers() {
                   <Badge>{selected.status}</Badge>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2">
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setTrainerModal({
-                        open: true,
-                        trainer: selected,
-                      })
-                    }
-                  >
-                    Edit details
-                  </Button>
+                {/* Admin-only Trainer Actions */}
+                {isAdmin && (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setTrainerModal({
+                          open: true,
+                          trainer: selected,
+                        })
+                      }
+                    >
+                      Edit details
+                    </Button>
 
-                  <Button
-                    variant="danger"
-                    onClick={onDelete}
-                    loading={remove.isPending}
-                  >
-                    Delete
-                  </Button>
-                </div>
+                    <Button
+                      variant="danger"
+                      onClick={onDelete}
+                      loading={remove.isPending}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {/* Sessions Section */}
@@ -247,19 +258,22 @@ export default function Trainers() {
                     Ongoing Sessions
                   </h2>
 
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setSessionModal({
-                        open: true,
-                        session: null,
-                        slot: null,
-                      })
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add session
-                  </Button>
+                  {/* Admin-only Add Session */}
+                  {isAdmin && (
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setSessionModal({
+                          open: true,
+                          session: null,
+                          slot: null,
+                        })
+                      }
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add session
+                    </Button>
+                  )}
                 </div>
 
                 {sessions.isLoading ? (
@@ -269,6 +283,7 @@ export default function Trainers() {
                 ) : (
                   <SessionGrid
                     sessions={sessions.data ?? []}
+                    isAdmin={isAdmin}
                     onSelect={(s) =>
                       setSessionModal({
                         open: true,
@@ -276,12 +291,15 @@ export default function Trainers() {
                         slot: null,
                       })
                     }
-                    onAddToSlot={(slot) =>
-                      setSessionModal({
-                        open: true,
-                        session: null,
-                        slot,
-                      })
+                    onAddToSlot={
+                      isAdmin
+                        ? (slot) =>
+                            setSessionModal({
+                              open: true,
+                              session: null,
+                              slot,
+                            })
+                        : undefined
                     }
                   />
                 )}
@@ -291,34 +309,38 @@ export default function Trainers() {
         </>
       )}
 
-      {/* Trainer Modal */}
-      <TrainerFormModal
-        open={trainerModal.open}
-        trainer={trainerModal.trainer}
-        trainerType={activeType}
-        onClose={() =>
-          setTrainerModal({
-            open: false,
-            trainer: null,
-          })
-        }
-        onSaved={(t) => t?.id && setSelectedId(t.id)}
-      />
+      {/* Admin-only Trainer Modal */}
+      {isAdmin && (
+        <TrainerFormModal
+          open={trainerModal.open}
+          trainer={trainerModal.trainer}
+          trainerType={activeType}
+          onClose={() =>
+            setTrainerModal({
+              open: false,
+              trainer: null,
+            })
+          }
+          onSaved={(t) => t?.id && setSelectedId(t.id)}
+        />
+      )}
 
-      {/* Session Modal */}
-      <SessionFormModal
-        open={sessionModal.open}
-        session={sessionModal.session}
-        defaultSlot={sessionModal.slot}
-        trainerId={selected?.id}
-        onClose={() =>
-          setSessionModal({
-            open: false,
-            session: null,
-            slot: null,
-          })
-        }
-      />
+      {/* Admin-only Session Modal */}
+      {isAdmin && (
+        <SessionFormModal
+          open={sessionModal.open}
+          session={sessionModal.session}
+          defaultSlot={sessionModal.slot}
+          trainerId={selected?.id}
+          onClose={() =>
+            setSessionModal({
+              open: false,
+              session: null,
+              slot: null,
+            })
+          }
+        />
+      )}
     </>
   );
 }

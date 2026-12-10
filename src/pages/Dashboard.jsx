@@ -19,9 +19,12 @@ import { exportsApi } from '@/api/exports';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useExport } from '@/hooks/useExport';
 import { currentMonth, monthLabel } from '@/utils/format';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Dashboard() {
   const [month, setMonth] = useState(currentMonth());
+
+  const { isAdmin } = useAuth();
 
   const { data, isLoading, isError } = useDashboard(month);
 
@@ -49,7 +52,8 @@ export default function Dashboard() {
 
       students: s.students ?? sum('student_count'),
 
-      feePending: s.feePending ?? sum('fee_pending'),
+      feePending:
+        s.feePending ?? sum('fee_pending'),
 
       totalHours: sum('total_hours'),
     };
@@ -131,7 +135,11 @@ export default function Dashboard() {
       ) : (
         <EmptyState
           title="No reports for this month"
-          hint="Add a monthly report to see it here."
+          hint={
+            isAdmin
+              ? 'Add a monthly report to see it here.'
+              : 'No monthly reports are available for this month.'
+          }
         />
       )}
     </>

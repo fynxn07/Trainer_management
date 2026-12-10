@@ -21,6 +21,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(form.username.trim(), form.password);
+      toast.success('Login successful!');
       navigate(location.state?.from?.pathname ?? '/dashboard', { replace: true });
     } catch (err) {
       toast.error(err?.response?.status === 401 ? 'Incorrect username or password.' : getErrorMessage(err));
