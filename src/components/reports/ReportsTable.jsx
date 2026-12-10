@@ -407,21 +407,18 @@ const th =
 
 const td = 'px-3 py-3 text-sm text-slate-700 align-middle';
 
-// Sticky column widths and positions
-const stickyColumns = {
-  month: 'sticky left-0 z-20 w-28 min-w-28 bg-white group-hover:bg-slate-50',
-  trainer: 'sticky left-28 z-20 w-44 min-w-44 bg-white group-hover:bg-slate-50',
-  type: 'sticky left-[16rem] z-20 w-36 min-w-36 bg-white group-hover:bg-slate-50',
-  batch: 'sticky left-[25rem] z-20 w-48 min-w-48 bg-white group-hover:bg-slate-50',
-};
+// Only Trainer and Batch columns are sticky.
+const stickyTrainer =
+  'sticky left-0 z-20 w-[11rem] min-w-[11rem] max-w-[11rem] border-r border-slate-200 bg-white group-hover:bg-slate-50';
 
-// Sticky header styles
-const stickyHeader = {
-  month: 'sticky left-0 z-30 w-28 min-w-28 bg-slate-50',
-  trainer: 'sticky left-28 z-30 w-44 min-w-44 bg-slate-50',
-  type: 'sticky left-[16rem] z-30 w-36 min-w-36 bg-slate-50',
-  batch: 'sticky left-[25rem] z-30 w-48 min-w-48 bg-slate-50',
-};
+const stickyBatch =
+  'sticky left-[11rem] z-20 w-[12rem] min-w-[12rem] max-w-[12rem] border-r border-slate-200 bg-white group-hover:bg-slate-50';
+
+const stickyTrainerHeader =
+  'sticky left-0 z-30 w-[11rem] min-w-[11rem] max-w-[11rem] border-r border-slate-200 bg-slate-50';
+
+const stickyBatchHeader =
+  'sticky left-[11rem] z-30 w-[12rem] min-w-[12rem] max-w-[12rem] border-r border-slate-200 bg-slate-50';
 
 export const trainerName = (report) =>
   report.trainer_name ?? report.trainer?.name ?? '-';
@@ -489,10 +486,7 @@ function RemarksModal({ report, onClose }) {
 
         <div className="grid grid-cols-2 gap-4 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
           <div>
-            <p className="text-xs font-medium text-slate-400">
-              Trainer
-            </p>
-
+            <p className="text-xs font-medium text-slate-400">Trainer</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {trainerName(report)}
             </p>
@@ -502,27 +496,20 @@ function RemarksModal({ report, onClose }) {
             <p className="text-xs font-medium text-slate-400">
               Trainer Type
             </p>
-
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {trainerType(report)}
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-slate-400">
-              Batch
-            </p>
-
+            <p className="text-xs font-medium text-slate-400">Batch</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {report.batch_name || '-'}
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-medium text-slate-400">
-              Total Hours
-            </p>
-
+            <p className="text-xs font-medium text-slate-400">Total Hours</p>
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {report.total_hours ?? 0}
             </p>
@@ -530,10 +517,7 @@ function RemarksModal({ report, onClose }) {
 
           {trainerType(report) === 'Freelancer' && (
             <div>
-              <p className="text-xs font-medium text-slate-400">
-                Amount
-              </p>
-
+              <p className="text-xs font-medium text-slate-400">Amount</p>
               <p className="mt-1 text-sm font-semibold text-slate-800">
                 {formatAmount(report.amount)}
               </p>
@@ -648,19 +632,19 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
         <table className="min-w-max divide-y divide-slate-200">
           <thead className="bg-slate-50">
             <tr>
-              <th className={`${th} ${stickyHeader.month}`}>
-                Month
-              </th>
+              {/* Normal scrolling column */}
+              <th className={th}>Month</th>
 
-              <th className={`${th} ${stickyHeader.trainer}`}>
+              {/* Sticky Trainer column */}
+              <th className={`${th} ${stickyTrainerHeader}`}>
                 Trainer
               </th>
 
-              <th className={`${th} ${stickyHeader.type}`}>
-                Trainer Type
-              </th>
+              {/* Normal scrolling column */}
+              <th className={th}>Trainer Type</th>
 
-              <th className={`${th} ${stickyHeader.batch}`}>
+              {/* Sticky Batch column */}
+              <th className={`${th} ${stickyBatchHeader}`}>
                 Batch Name
               </th>
 
@@ -685,24 +669,30 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
                   key={report.id}
                   className="group transition-colors hover:bg-slate-50"
                 >
-                  {/* Sticky columns */}
-                  <td className={`${td} whitespace-nowrap ${stickyColumns.month}`}>
+                  {/* Month - normal scrolling */}
+                  <td className={`${td} whitespace-nowrap`}>
                     {report.month}
                   </td>
 
-                  <td className={`${td} whitespace-nowrap font-medium text-slate-900 ${stickyColumns.trainer}`}>
+                  {/* Trainer - sticky */}
+                  <td
+                    className={`${td} whitespace-nowrap font-medium text-slate-900 ${stickyTrainer}`}
+                  >
                     {trainerName(report)}
                   </td>
 
-                  <td className={`${td} ${stickyColumns.type}`}>
+                  {/* Trainer Type - normal scrolling */}
+                  <td className={td}>
                     <Badge>{type}</Badge>
                   </td>
 
-                  <td className={`${td} whitespace-nowrap ${stickyColumns.batch}`}>
+                  {/* Batch Name - sticky */}
+                  <td
+                    className={`${td} whitespace-nowrap ${stickyBatch}`}
+                  >
                     {report.batch_name}
                   </td>
 
-                  {/* Remaining columns */}
                   <td className={td}>
                     {report.coordinator || '-'}
                   </td>
