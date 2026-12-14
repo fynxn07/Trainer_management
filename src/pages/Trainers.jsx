@@ -116,7 +116,7 @@ export default function Trainers() {
                 }
               >
                 <Plus className="h-4 w-4" />
-                Add{trainerLabel} 
+                <span className="ml-2">Add {trainerLabel}</span> 
               </Button>
             )}
           </>
@@ -140,7 +140,7 @@ export default function Trainers() {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             )}
           >
-            {type}
+            {type === 'Junior Trainer' ? type : `${type} Trainer`}
           </button>
         ))}
       </div>
