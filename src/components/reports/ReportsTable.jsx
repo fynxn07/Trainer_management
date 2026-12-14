@@ -11,22 +11,18 @@ import {
 import Badge from '@/components/ui/Badge';
 import { formatDate } from '@/utils/format';
 
-// Common table styles
 const th =
   'whitespace-nowrap px-3 py-3 text-center text-xs font-semibold text-slate-700';
 
 const td =
   'px-3 py-3 text-sm text-slate-700 text-center align-middle';
 
-// Sticky Trainer column
 const stickyTrainer =
   'sticky left-0 z-20 w-[11rem] min-w-[11rem] max-w-[11rem] border-r border-slate-200 bg-white text-center group-hover:bg-slate-50';
 
-// Sticky Batch column
 const stickyBatch =
   'sticky left-[11rem] z-20 w-[12rem] min-w-[12rem] max-w-[12rem] border-r border-slate-200 bg-white text-center group-hover:bg-slate-50';
 
-// Sticky header styles
 const stickyTrainerHeader =
   'sticky left-0 z-30 w-[11rem] min-w-[11rem] max-w-[11rem] border-r border-slate-200 bg-slate-50 text-center';
 
@@ -36,7 +32,7 @@ const stickyBatchHeader =
 export const trainerName = (report) =>
   report.trainer_name ?? report.trainer?.name ?? '-';
 
-const trainerType = (report) =>
+const getTrainerType = (report) =>
   report.trainer_type ?? report.trainer?.trainer_type ?? 'Regular';
 
 const formatAmount = (amount) => {
@@ -51,7 +47,6 @@ const formatAmount = (amount) => {
   }).format(Number(amount));
 };
 
-// Remarks Modal
 function RemarksModal({ report, onClose }) {
   useEffect(() => {
     const handleEscape = (event) => {
@@ -100,7 +95,6 @@ function RemarksModal({ report, onClose }) {
         <div className="grid grid-cols-2 gap-4 border-b border-slate-100 bg-slate-50/70 px-6 py-4">
           <div>
             <p className="text-xs font-medium text-slate-400">Trainer</p>
-
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {trainerName(report)}
             </p>
@@ -110,15 +104,13 @@ function RemarksModal({ report, onClose }) {
             <p className="text-xs font-medium text-slate-400">
               Trainer Type
             </p>
-
             <p className="mt-1 text-sm font-semibold text-slate-800">
-              {trainerType(report)}
+              {getTrainerType(report)}
             </p>
           </div>
 
           <div>
             <p className="text-xs font-medium text-slate-400">Batch</p>
-
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {report.batch_name || '-'}
             </p>
@@ -128,18 +120,16 @@ function RemarksModal({ report, onClose }) {
             <p className="text-xs font-medium text-slate-400">
               Total Hours
             </p>
-
             <p className="mt-1 text-sm font-semibold text-slate-800">
               {report.total_hours ?? 0}
             </p>
           </div>
 
-          {trainerType(report) === 'Freelancer' && (
+          {getTrainerType(report) === 'Freelancer' && (
             <div>
               <p className="text-xs font-medium text-slate-400">
                 Amount
               </p>
-
               <p className="mt-1 text-sm font-semibold text-slate-800">
                 {formatAmount(report.amount)}
               </p>
@@ -172,7 +162,6 @@ function RemarksModal({ report, onClose }) {
   );
 }
 
-// Student Names
 function StudentNames({ names }) {
   if (!names || names.length === 0) {
     return <span className="text-slate-400">None</span>;
@@ -192,7 +181,6 @@ function StudentNames({ names }) {
   );
 }
 
-// Remarks Preview
 function RemarksPreview({ report, onView }) {
   if (!report.remarks?.trim()) {
     return <span className="text-slate-400">-</span>;
@@ -218,12 +206,15 @@ function RemarksPreview({ report, onView }) {
   );
 }
 
-export default function ReportsTable({ rows, onEdit, onDelete }) {
+export default function ReportsTable({
+  rows = [],
+  onEdit,
+  onDelete,
+  trainerType = 'Regular',
+}) {
   const [selectedReport, setSelectedReport] = useState(null);
 
-  const showAmount = rows.some(
-    (report) => trainerType(report) === 'Freelancer'
-  );
+  const showAmount = trainerType === 'Freelancer';
 
   const headings = [
     'Month',
@@ -254,18 +245,14 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
         <table className="min-w-max divide-y divide-slate-200">
           <thead className="bg-slate-50">
             <tr>
-              {/* Month - normal scrolling */}
               <th className={th}>Month</th>
 
-              {/* Trainer - sticky */}
               <th className={`${th} ${stickyTrainerHeader}`}>
                 Trainer
               </th>
 
-              {/* Trainer Type - normal scrolling */}
               <th className={th}>Trainer Type</th>
 
-              {/* Batch Name - sticky */}
               <th className={`${th} ${stickyBatchHeader}`}>
                 Batch Name
               </th>
@@ -284,19 +271,17 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
 
           <tbody className="divide-y divide-slate-100">
             {rows.map((report) => {
-              const type = trainerType(report);
+              const type = getTrainerType(report);
 
               return (
                 <tr
                   key={report.id}
                   className="group transition-colors hover:bg-slate-50"
                 >
-                  {/* Month */}
                   <td className={`${td} whitespace-nowrap`}>
                     {report.month}
                   </td>
 
-                  {/* Sticky Trainer */}
                   <td
                     className={`${td} font-medium text-slate-900 ${stickyTrainer}`}
                   >
@@ -305,12 +290,10 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
                     </div>
                   </td>
 
-                  {/* Trainer Type */}
                   <td className={td}>
                     <Badge>{type}</Badge>
                   </td>
 
-                  {/* Sticky Batch Name */}
                   <td className={`${td} ${stickyBatch}`}>
                     <div className="line-clamp-2 whitespace-normal break-words">
                       {report.batch_name || '-'}
@@ -331,9 +314,7 @@ export default function ReportsTable({ rows, onEdit, onDelete }) {
 
                   {showAmount && (
                     <td className={`${td} whitespace-nowrap font-medium`}>
-                      {type === 'Freelancer'
-                        ? formatAmount(report.amount)
-                        : '-'}
+                      {formatAmount(report.amount)}
                     </td>
                   )}
 

@@ -88,7 +88,7 @@ export default function Trainers() {
     <>
       <PageHeader
         title="Trainers"
-        subtitle="Manage regular and freelancer trainers"
+        subtitle="Manage regular, junior and freelancer trainers"
         actions={
           <>
             <Button
@@ -119,8 +119,8 @@ export default function Trainers() {
       />
 
       {/* Trainer Type Tabs */}
-      <div className="mb-6 flex gap-3 border-b border-slate-200">
-        {['Regular', 'Freelancer'].map((type) => (
+      <div className="mb-6 flex gap-3 overflow-x-auto border-b border-slate-200">
+        {['Regular', 'Junior Trainer', 'Freelancer'].map((type) => (
           <button
             key={type}
             type="button"
@@ -129,7 +129,7 @@ export default function Trainers() {
               setSelectedId(null);
             }}
             className={clsx(
-              'border-b-2 px-4 py-3 text-sm font-semibold transition-colors',
+              'whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition-colors',
               activeType === type
                 ? 'border-brand-600 text-brand-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'

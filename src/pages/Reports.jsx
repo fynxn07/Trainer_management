@@ -57,7 +57,6 @@ export default function Reports() {
 
   const { remove } = useReportMutations();
 
-  // Existing export behaviour remains unchanged.
   const exporter = useExport(() => exportsApi.reports(params));
 
   const onDelete = (r) => {
@@ -142,20 +141,20 @@ export default function Reports() {
       />
 
       {/* Report Type Tabs */}
-      <div className="mb-6 flex gap-3 border-b border-slate-200">
-        {['Regular', 'Freelancer'].map((type) => (
+      <div className="mb-6 flex gap-3 overflow-x-auto border-b border-slate-200">
+        {['Regular', 'Junior Trainer', 'Freelancer'].map((type) => (
           <button
             key={type}
             type="button"
             onClick={() => changeType(type)}
             className={clsx(
-              'border-b-2 px-4 py-3 text-sm font-semibold transition-colors',
+              'whitespace-nowrap border-b-2 px-4 py-3 text-sm font-semibold transition-colors',
               activeType === type
                 ? 'border-brand-600 text-brand-700'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             )}
           >
-            {type} Trainers
+            {type} Reports
           </button>
         ))}
       </div>
@@ -168,6 +167,7 @@ export default function Reports() {
         <div className="[&>div]:rounded-xl">
           <ReportsTable
             rows={filteredRows}
+            trainerType={activeType}
             stickyColumns
             onEdit={
               isAdmin

@@ -46,6 +46,8 @@ export default function ReportForm() {
 
   const editing = Boolean(id);
 
+  const trainerType = location.state?.trainerType || 'Regular';
+
   const { data: trainers = [] } = useTrainers();
 
   const existing = useReport(id);
@@ -55,6 +57,12 @@ export default function ReportForm() {
   const [form, setForm] = useState(
     () => emptyForm(location.state?.month ?? currentMonth())
   );
+
+  const availableTrainers = editing
+    ? trainers
+    : trainers.filter(
+        (trainer) => trainer.trainer_type === trainerType
+      );
 
   const selectedTrainer = trainers.find(
     (trainer) => String(trainer.id) === String(form.trainer)
@@ -147,7 +155,9 @@ export default function ReportForm() {
             editing ? 'Report updated' : 'Report added'
           );
 
-          navigate('/reports');
+          navigate('/reports', {
+            state: { activeType: selectedTrainer?.trainer_type || trainerType },
+          });
         },
 
         onError: (err) => {
@@ -204,7 +214,7 @@ export default function ReportForm() {
             >
               <option value="">Select trainer</option>
 
-              {trainers.map((trainer) => (
+              {availableTrainers.map((trainer) => (
                 <option
                   key={trainer.id}
                   value={trainer.id}
