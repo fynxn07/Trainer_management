@@ -25,6 +25,13 @@ export default function TrainerFormModal({
   const [form, setForm] = useState(EMPTY);
   const { save } = useTrainerMutations();
 
+  const selectedTrainerType = trainer?.trainer_type || trainerType;
+
+  const trainerLabel =
+    selectedTrainerType === 'Junior Trainer'
+      ? 'Junior Trainer'
+      : `${selectedTrainerType} Trainer`;
+
   useEffect(() => {
     if (open) {
       setForm(trainer ? { ...EMPTY, ...trainer } : EMPTY);
@@ -51,7 +58,7 @@ export default function TrainerFormModal({
         email,
         phone,
         status,
-        trainer_type: trainer?.trainer_type || trainerType,
+        trainer_type: selectedTrainerType,
       },
       {
         onSuccess: (data) => {
@@ -68,7 +75,7 @@ export default function TrainerFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={trainer ? 'Edit trainer' : `Add ${trainerType} trainer`}
+      title={`${trainer ? 'Edit' : 'Add'} ${trainerLabel}`}
     >
       <form onSubmit={submit} className="space-y-4">
         <Field label="Name" required>

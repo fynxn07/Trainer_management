@@ -29,6 +29,11 @@ export default function Trainers() {
 
   const [activeType, setActiveType] = useState('Regular');
 
+  const trainerLabel =
+    activeType === 'Junior Trainer'
+      ? 'Junior Trainer'
+      : `${activeType} Trainer`;
+
   const {
     data: trainers = [],
     isLoading,
@@ -111,7 +116,7 @@ export default function Trainers() {
                 }
               >
                 <Plus className="h-4 w-4" />
-                Add {activeType} trainer
+                Add{trainerLabel} 
               </Button>
             )}
           </>
@@ -135,7 +140,7 @@ export default function Trainers() {
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             )}
           >
-            {type} Trainers
+            {type}
           </button>
         ))}
       </div>
@@ -189,7 +194,7 @@ export default function Trainers() {
           {/* Selected Trainer Details */}
           <section className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
             <div className="bg-navy-900 px-4 py-3 font-semibold text-white sm:px-5">
-              {activeType} Trainer Details – {selected.name}
+              {trainerLabel} Details – {selected.name}
             </div>
 
             <div className="grid min-w-0 gap-6 p-4 sm:p-5 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -294,11 +299,11 @@ export default function Trainers() {
                     onAddToSlot={
                       isAdmin
                         ? (slot) =>
-                            setSessionModal({
-                              open: true,
-                              session: null,
-                              slot,
-                            })
+                          setSessionModal({
+                            open: true,
+                            session: null,
+                            slot,
+                          })
                         : undefined
                     }
                   />
